@@ -9,10 +9,11 @@
 ## 0. How to use this document (for coding agents)
 
 1. Read `CLAUDE.md` first. Its conventions, gotchas and Supabase rules apply to everything here.
-2. Build **one phase at a time** (section 13). Do not start a phase before the previous phase's acceptance criteria pass.
-3. Every phase ends with: tests passing, `npm run lint` and `npm run build` passing, `python3 -m py_compile` passing, and this file updated if a decision changed.
-4. Anything marked **[OPEN]** is undecided. Do not invent an answer: implement the stated default and leave it configurable.
-5. Hard constraints in section 2 are not negotiable. If a task seems to require breaking one, stop and ask.
+2. Two agents build this as a team: **Claude Code is the lead, Antigravity is the implementer.** Read section 18 before taking any task. Work only on tasks assigned to you in `docs/TASKS.md`.
+3. Build **one phase at a time** (section 13). Do not start a phase before the previous phase's acceptance criteria pass.
+4. Every phase ends with: tests passing, `npm run lint` and `npm run build` passing, `python3 -m py_compile` passing, the old code it replaces deleted (section 9.3), and this file updated if a decision changed.
+5. Anything marked **[OPEN]** is undecided. Do not invent an answer: implement the stated default and leave it configurable.
+6. Hard constraints in section 2 are not negotiable. If a task seems to require breaking one, stop and ask.
 
 ---
 
@@ -332,8 +333,22 @@ Define them as JSON Schema files in `backend/clr/schemas/place.json` and `recipe
 
 ---
 
-## 9. Backend structure (rewrite of `backend/app.py`)
+## 9. Code structure: same repository, rewritten code
 
+### 9.1 Decision
+The rebuild happens **in this repository**, not a new one. Most of the code is rewritten (about 90% of lines change), but the wiring around it stays: the Supabase project and its data, Google OAuth, the Vercel project, the Render service and its env vars, the Telegram bot and its webhook secret. That wiring is what broke this project before (see the Gotchas in `CLAUDE.md`), and recreating it gains nothing.
+
+| Today | Lines | Fate |
+|---|---|---|
+| `backend/app.py`, `backend/prompts.py` | 1,428 | **Rewritten** into `backend/clr/` (9.2) |
+| `src/App.tsx`, `src/data/mockData.ts` | 799 | **Rewritten**: one screen becomes routed screens (9.2) |
+| `ItemCard`, `MapView`, `ItemDetailModal`, `AddManualItemModal` | 1,230 | **Heavy rewrite** using the old file as reference: i18n, RTL, kosher fields, no GEAR |
+| `AuthScreen`, `TelegramConnectOverlay`, `lib/supabase.ts`, `set_webhook.py` | 325 | **Kept**, with i18n strings added to the two components |
+| `backend/migrations/002-004` | - | **Kept**. New schema work starts at `005`. |
+
+### 9.2 Target layout
+
+Backend:
 ```
 backend/
   app.py                 # Flask app factory + route registration only (gunicorn entry stays app:app)
@@ -352,6 +367,28 @@ backend/
 ```
 - Keep the existing behaviour of `/`, `/api/link/start`, `/api/webhook` and the `set_webhook.py` CLI.
 - Keep the `don't touch` comments and the security fixes from PRs #43 and #44 (webhook secret, no `/api/setup`, debug gated).
+
+Frontend:
+```
+src/
+  main.tsx
+  app/                   # router, providers (auth, i18n, query), layout with he/en direction
+  screens/               # Nearby, Cook, Lists, ListDetail, ItemDetail, Pending, Settings, Join, SharedItem
+  components/            # shared UI: ItemCard, MapView, filters, KosherBadge, MacrosBadge, ...
+  features/              # data hooks per domain: items, lists, invites, ingest, settings
+  lib/
+    supabase.ts          # kept as is - see the CLAUDE.md gotcha, do not switch it back to env
+    api.ts               # calls to the Flask backend
+    geo.ts               # geolocation, distance, "open now"
+  locales/he.json, en.json
+  types/                 # CulinaryItem, List, Member... (replaces src/data/mockData.ts)
+```
+Use a router (React Router or equivalent) so each screen has a URL, because invite links (`/join/<token>`) and shared items need deep links.
+
+### 9.3 Replace, then delete
+- **Each phase deletes the old code it replaces in the same PR.** Never keep an old and a new version side by side, and never leave dead code "for reference": git history is the reference.
+- Until its replacement lands, old code keeps working. For example, the current gallery stays live until Phase 6 ships the new screens.
+- Why this matters: two agents work in this repo. Leftover old code is the most likely way for one of them to build on the wrong version.
 
 ---
 
@@ -423,7 +460,7 @@ A followed list shows a badge when `max(list_items.added_at) > list_members.last
 
 ### Phase 3 - Adapters + LLM router + budget guard
 - All adapters and fallbacks from 6.3. LLM router with schema validation. Budget guard + `provider_usage` migration.
-- **Acceptance:** the golden set from Phase 1 replays from fixtures with no network and meets the Phase 1 go criteria. Each fallback path has a test that forces the primary to fail. The guard skips `extract` at 80% of the cap.
+- **Acceptance:** the golden set from Phase 1 replays from fixtures with no network and meets the Phase 1 go criteria. Each fallback path has a test that forces the primary to fail. The guard skips `extract` at 80% of the cap. The old scrape/LLM code in `app.py` and `backend/prompts.py` is deleted.
 
 ### Phase 4 - Multi-item extraction + kosher fields + preview
 - Kosher/macro columns and the backfill migration. Extraction returns 0..N items. Places after the LLM, dedupe, `needs_user_input` flow. New Telegram preview with choose and list selection. Several pending previews per chat.
@@ -435,7 +472,7 @@ A followed list shows a badge when `max(list_items.added_at) > list_members.last
 
 ### Phase 6 - Retrieval screens + i18n
 - i18n infrastructure (he default, RTL). Nearby and Cook screens (5.1, 5.2). Pending items screen. GEAR hidden.
-- **Acceptance:** criteria in 5.1 and 5.2. `npm run lint` and `npm run build` pass. Every screen is reviewed in he and en.
+- **Acceptance:** criteria in 5.1 and 5.2. `npm run lint` and `npm run build` pass. Every screen is reviewed in he and en. The old single-screen `App.tsx` and `src/data/mockData.ts` are deleted.
 
 ### Phase 7 - Lists and sharing
 - Lists migration + RLS rewrite + RLS tests. Lists screen, invites, follow/edit roles, the "new" badge, single-item share link. PWA manifest with `share_target`. iOS Shortcut + ingest tokens + `/api/ingest`.
@@ -467,3 +504,48 @@ Only if the family does not adopt Telegram / web / share within a month of Phase
 
 ## 17. Evidence log
 - 2026-12-08: Supadata tested on 2 Instagram reels. `metadata`: 1 of 2 succeeded. `transcript`: worked, but no restaurant name was spoken. `extract`: returned all 4 restaurant names from on-screen text on reel A, plus full restaurant, chef and 8 dishes with kosher status on reel B. `extract` latency was about 30-60 seconds (async job).
+
+---
+
+## 18. Team workflow: Claude Code leads, Antigravity implements
+
+The two agents never talk to each other directly. **The repository is the only channel:** `docs/TASKS.md`, branches, pull requests and review comments. Anything not written there did not happen.
+
+### 18.1 Roles
+
+| Role | Who | Owns | Does not |
+|---|---|---|---|
+| **Owner** | Roy | Product decisions, API keys, merging to `main` | - |
+| **Lead** | Claude Code | This spec, `docs/TASKS.md`, splitting phases into tasks, assigning them, reviewing every PR against its acceptance criteria, answering technical questions | Merge to `main` (recommends, the owner merges) |
+| **Implementer** | Antigravity | The tasks assigned to it, verifying UI in its browser, reporting blockers | Edit this spec, reassign tasks, start unassigned work, touch files outside its task's scope |
+
+Default split (the lead may change it per task):
+- **Lead builds:** migrations and RLS, security-sensitive code (auth, tokens, webhook), the job queue, the LLM router and prompts, the budget guard, and the Phase 1 feasibility test.
+- **Antigravity builds:** screens and components, i18n strings and RTL, PWA manifest and share target, adapters and features that have a written contract (types and function signatures given in the task), and visual checks of every UI change in he and en.
+
+### 18.2 Task board (`docs/TASKS.md`)
+- The lead writes the tasks of the current phase only, each with: id, phase, title, owner, status, **scope** (the files or folders it may change), dependencies, acceptance criteria (pointing to this spec), branch and PR.
+- Statuses: `todo -> in_progress -> review -> done`, or `blocked` (with the question written in the task).
+- **One owner per scope at a time.** Two open tasks never share a file. If a task needs a file outside its scope, the implementer stops and asks in the task instead of editing it.
+
+### 18.3 Branches and pull requests
+- One task = one branch = one PR. Branch names: `lead/<task-id>-<slug>` and `ag/<task-id>-<slug>`.
+- Branch from the latest `main`. To catch up, merge `main` into the branch. Never rebase or force-push a branch someone else has reviewed.
+- The PR description lists: task id, what changed, how it meets each acceptance criterion, what was tested (commands and results), and screenshots in he and en for UI work.
+- The implementer updates its task's status in `docs/TASKS.md` in the same PR.
+
+### 18.4 Review
+- The lead reviews every implementer PR before the owner merges it. It checks: acceptance criteria met, scope respected, section 2 constraints kept, old code deleted (9.3), tests added, no secrets, no em dashes.
+- Review findings are PR comments. The implementer fixes them on the same branch. "Approved, ready to merge" from the lead is a recommendation, and the owner merges.
+- The lead's own PRs are reviewed by the owner. The lead may ask Antigravity for a second look at UI or behaviour in the browser.
+
+### 18.5 Disagreements and changes
+- Order of authority: the owner, then this spec, then `docs/TASKS.md`, then code comments.
+- The implementer never edits this spec. If it finds the spec wrong or unclear, it writes the problem and a proposed change in its task or PR. The lead decides on technical questions and asks the owner on product questions, then updates the spec in its own PR.
+
+### 18.6 How the lead gets activated
+Claude Code works when the owner starts or messages a session, or when a subscribed PR has activity. A typical loop:
+1. Owner to Claude Code: "plan Phase N". The lead writes the tasks in `docs/TASKS.md` and opens a PR. The owner merges it.
+2. Owner to Antigravity: "do task N.x from docs/TASKS.md". Antigravity opens a PR.
+3. Owner to Claude Code: "review PR #M". The lead reviews and either requests changes or recommends merging.
+4. When every task in the phase is done, the lead checks the phase acceptance criteria and updates this spec.
