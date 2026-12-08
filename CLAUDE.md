@@ -3,6 +3,11 @@
 ## What this is
 Lets a food enthusiast save restaurants, recipes and kitchen gear by forwarding a link, text note, voice message or photo to a Telegram bot, which scrapes, enriches (Google Places) and LLM-extracts it into a structured item shown in a personal web gallery and map.
 
+## Spec
+`docs/SPEC.md` is the product and technical spec for the rebuild (lists and sharing, kosher fields, Supadata ingestion, job queue, he/en). Build it phase by phase per its section 13. The layout below describes the code as it is today, before that rebuild.
+
+Team: Claude Code is the **lead** and Antigravity the implementer (SPEC section 18). The lead owns `docs/SPEC.md` and `docs/TASKS.md`, assigns tasks, and reviews every implementer PR against its acceptance criteria before the owner merges. Antigravity's instructions are in `AGENTS.md`.
+
 ## Stack & layout
 - `backend/app.py` - Flask service (gunicorn on Render, `render.yaml`). Owns ALL server logic: Telegram webhook, scraping (Microlink, BeautifulSoup fallback), Google Places enrichment, LLM extraction, Supabase writes. Routes: `/`, `/api/link/start`, `/api/webhook`. Webhook registration is CLI-only via `backend/set_webhook.py` (the old unauthenticated `/api/setup` route was removed).
 - `backend/prompts.py` - extraction prompts (few-shot, one per PLACE / RECIPE / GEAR).
