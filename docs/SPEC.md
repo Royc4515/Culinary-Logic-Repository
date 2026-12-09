@@ -144,13 +144,14 @@ capture -> webhook/API (ack fast) -> ingest_jobs (queued)
 - On boot, and every 60 seconds, it requeues jobs with `status='running'` and `locked_at` older than 5 minutes (a crash or a spin-down mid-job).
 - Job states: `queued -> running -> awaiting_confirmation -> done`, or `failed` (with `error` text), or `needs_user_input` (6.7).
 - Max 2 retries per job with backoff. A job never runs past 3 minutes in total.
+- Supadata calls go through one process-wide lock with at least 1 second between calls: the free plan allows 1 request per second and parallel calls fail with HTTP 429 (measured in Phase 1).
 - Progress messages edit the same Telegram message (existing `progress()` pattern).
 
 ### 6.3 Router and adapters
 
 | Input | Detection | Adapter steps | Fallbacks |
 |---|---|---|---|
-| Social video (Instagram reel, TikTok, YouTube Shorts/video, Facebook, X) | URL host + Supadata metadata `type=video` | 1. Supadata `metadata` and `transcript` in parallel. 2. LLM quick pass (6.4). 3. Only if needed, Supadata `extract` (async job, poll every 5 seconds, timeout 120 seconds). | metadata fails: Microlink caption + LLM vision on the thumbnail. transcript fails: continue without it. extract fails or the budget is exhausted: continue with what exists, lower confidence. |
+| Social video (Instagram reel, TikTok, YouTube Shorts/video, Facebook, X) | URL host + Supadata metadata `type=video` | 1. Supadata `metadata`. 2. LLM quick pass (6.4) on the caption/description. 3. Only if names are still missing, Supadata `transcript`, then the LLM pass again. 4. Only if still incomplete, Supadata `extract` (async job, poll every 5 seconds, timeout 120 seconds). Calls are serial (6.2). | metadata fails: Microlink caption + LLM vision on the thumbnail. transcript fails: continue without it. extract fails or the budget is exhausted: continue with what exists, lower confidence. |
 | Social image post / carousel | Supadata metadata `type` not video | Supadata `metadata` (caption + image URLs), then LLM vision on up to 4 images | Microlink |
 | Maps / delivery link (Google Maps, maps.app.goo.gl, Wolt) | URL host | Parse a place id or name from the URL, then a Google Places details/search call | Existing scrape |
 | Web page (recipe, article) | Any other URL | Supadata `scrape` (markdown). Look for schema.org `Recipe` JSON-LD first, since it gives exact quantities. | Microlink, then BeautifulSoup (existing code) |
@@ -161,9 +162,9 @@ capture -> webhook/API (ack fast) -> ingest_jobs (queued)
 Never send Telegram file URLs to third parties: they embed the bot token. Download the bytes and send bytes.
 
 ### 6.4 The "is extract needed?" decision (video only)
-After metadata + transcript, run a cheap LLM pass that returns `{"candidates": [...], "complete": bool, "reason": str}`. Run Supadata `extract` only if `complete` is false **and** the budget guard allows it. `complete` must be false when the caption implies N items ("4 restaurants") but fewer than N names were found.
+After each cheap step (metadata, then transcript), run a cheap LLM pass that returns `{"candidates": [...], "complete": bool, "reason": str}`. Run Supadata `extract` only if `complete` is false **and** the budget guard allows it. `complete` must be false when the caption implies N items ("4 restaurants") but fewer than N names were found.
 
-Evidence from the initial test (2 Instagram reels): both needed `extract`. One had no names in its caption or speech, and the other's metadata call failed. `extract` returned all names from on-screen text in both. Phase 1 measures how often it is needed in practice.
+Evidence from Phase 1 (`docs/feasibility.md`): 3 of 5 videos needed `extract` (names only on screen, or no speech at all). A YouTube description held the whole recipe, so the transcript was wasted there: that is why metadata runs alone first. Hebrew AI transcripts found names but misspelled 4 of 5, so transcript-only names always go through Places verification (6.7), and the extraction prompt says transcript spellings are phonetic.
 
 ### 6.5 Evidence bundle
 A single normalized object passed to the LLM:
@@ -226,7 +227,8 @@ Model names are **configuration, not code**: `ANTHROPIC_MODEL`, `GEMINI_MODEL`, 
 - Table `provider_usage(provider, period_month, calls, units)`.
 - Before every paid call, check the monthly cap from env (`SUPADATA_MONTHLY_CAP`, `MAPS_MONTHLY_CAP`, `ANTHROPIC_MONTHLY_USD_CAP`). At 80% of a cap, `extract` is skipped (6.4 falls back). At 100%, that provider is disabled until the month rolls over, and the bot says so plainly.
 - Also set a hard quota in the Google Cloud console so the Maps APIs cannot bill. Document the steps in the README.
-- **[OPEN]** The real Supadata free-tier allowance. Phase 1 must record it and set the cap defaults.
+- Supadata free plan (measured in Phase 1): 100 credits/month, no rollover. Costs: `metadata` 1, native `transcript` 1, AI `transcript` 2 per minute, `extract` 5 per minute (min 5), `scrape` 1. Default `SUPADATA_MONTHLY_CAP=100`, so `extract` stops at 80 credits. That is about 20 video links a month; see `docs/feasibility.md` section 4.
+- `extract` may infer kosher status from the video's theme. Such values are stored with `kosher_source='video_inferred'` and shown as unverified (C2).
 
 ---
 
@@ -312,7 +314,7 @@ create table provider_usage (
 | `kosher_status` | enum `kosher`, `not_kosher`, `unknown` (default `unknown`) | PLACE |
 | `kosher_cert` | text, nullable (e.g. Rabbanut, Mehadrin, Badatz; only when easy to find) | PLACE |
 | `meal_type` | enum `meat`, `dairy`, `parve`, nullable | PLACE and RECIPE |
-| `kosher_source` | text (e.g. "instagram reel", "google", "user") | PLACE |
+| `kosher_source` | text (e.g. "instagram reel", "video_inferred", "google", "user") | PLACE |
 | `kosher_source_date` | date | PLACE |
 | `google_place_id` | text, nullable, indexed | PLACE |
 | `opening_hours` | jsonb (Google `periods`) | PLACE |
@@ -496,7 +498,7 @@ Only if the family does not adopt Telegram / web / share within a month of Phase
 ## 16. Open questions
 | # | Question | Default until answered |
 |---|---|---|
-| Q1 | Supadata free-tier allowance (credits per month, cost of `extract` vs `metadata`) | Measure in Phase 1, cap conservatively |
+| Q1 | Supadata free-tier allowance | **Answered in Phase 1:** 100 credits/month, about 20 video links. Owner to choose between the options in `docs/feasibility.md` section 4 |
 | Q2 | Is the Render cold start (about 50 seconds on the first message) acceptable? | Accepted (C1) |
 | Q3 | Product name. "Culinary Logic Repository" does not describe the product. | Keep the name in code, revisit before sharing with family |
 | Q4 | Kosher certificate granularity | Free text, only when easy to find |
@@ -504,6 +506,7 @@ Only if the family does not adopt Telegram / web / share within a month of Phase
 
 ## 17. Evidence log
 - 2026-12-08: Supadata tested on 2 Instagram reels. `metadata`: 1 of 2 succeeded. `transcript`: worked, but no restaurant name was spoken. `extract`: returned all 4 restaurant names from on-screen text on reel A, plus full restaurant, chef and 8 dishes with kosher status on reel B. `extract` latency was about 30-60 seconds (async job).
+- 2026-12-09: Phase 1 smoke test on 6 links, one per type (owner reduced the set from 15). Names: 11/11 places on 4 reels, 6/6 on the Hebrew links, 2/2 recipes complete. `extract` latency 20-90 seconds. Free plan supports about 20 video links/month, below the 60 in the go criterion. Details in `docs/feasibility.md`.
 
 ---
 
@@ -518,6 +521,18 @@ The two agents never talk to each other directly. **The repository is the only c
 | **Owner** | Roy | Product decisions, API keys, merging to `main` | - |
 | **Lead** | Claude Code | This spec, `docs/TASKS.md`, splitting phases into tasks, assigning them, reviewing every PR against its acceptance criteria, answering technical questions | Merge to `main` (recommends, the owner merges) |
 | **Implementer** | Antigravity | The tasks assigned to it, verifying UI in its browser, reporting blockers | Edit this spec, reassign tasks, start unassigned work, touch files outside its task's scope |
+
+### 18.1a Models
+Each side picks a model per task by difficulty. Every task in `docs/TASKS.md` names its model.
+
+| Side | Model | Use it for |
+|---|---|---|
+| Claude Code | **Opus** | Planning phases, this spec, every review, security (RLS, auth, tokens, webhook), the job queue, the LLM router and prompts, the go/no-go analysis |
+| Claude Code | **Sonnet** | Well-specified lead tasks: migrations that follow a given SQL sketch, adapters with a written contract, tests, fixture replays, doc updates |
+| Antigravity | **Gemini 4 Neon** | Multi-file UI work that needs planning: a whole screen, a data flow, the PWA share target. Also the planner when running Orchestrator |
+| Antigravity | **Gemini 4 Hydrogen** | Easy, well-specified work: i18n strings, RTL fixes, one component, styling, visual checks. With Orchestrator, Hydrogen executes and hands back to Neon if it gets stuck |
+
+Rules: if a task fails review twice, move it up one model. A task that touches security or the database stays with Claude Code whatever its size.
 
 Default split (the lead may change it per task):
 - **Lead builds:** migrations and RLS, security-sensitive code (auth, tokens, webhook), the job queue, the LLM router and prompts, the budget guard, and the Phase 1 feasibility test.

@@ -1,0 +1,43 @@
+{
+  "ts": "2026-12-08T22:01:02.941Z",
+  "tool": "supadata_extract",
+  "input": {
+    "url": "https://www.instagram.com/reel/DW03-VvCK7B/",
+    "prompt": "List every restaurant featured in this video. Use spoken words, on-screen text, captions and tagged accounts. For each give name, city/neighborhood if shown, dishes shown, and kosher status if mentioned.",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "restaurants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "location": {
+                "type": "string"
+              },
+              "dishes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "kosher": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "string",
+                "description": "where the name came from: speech, on-screen text, caption"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "response": {
+    "jobId": "3fd5c83a-16f6-4631-9426-710dff2487cf"
+  }
+}

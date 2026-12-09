@@ -1,0 +1,43 @@
+{
+  "ts": "2026-12-09T10:04:51.051Z",
+  "tool": "supadata_extract",
+  "input": {
+    "url": "https://www.tiktok.com/@orel_shaul/video/7705048556146674951",
+    "prompt": "List every restaurant, cafe or bar featured in this video. Use on-screen text, signs, menus, logos, tagged accounts, captions and speech. For each give the exact name as written, city or neighborhood if shown, dishes shown, kosher status if shown, and where the name came from.",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "places": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "location": {
+                "type": "string"
+              },
+              "dishes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "kosher": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "string",
+                "description": "on-screen text, sign, logo, tag, caption or speech"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "response": {
+    "jobId": "e06d4006-e05c-4fe3-bd8d-08e104573fff"
+  }
+}

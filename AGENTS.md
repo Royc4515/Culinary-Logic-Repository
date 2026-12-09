@@ -16,3 +16,4 @@ Rules that are easy to break:
 - Never commit secrets. Never switch `src/lib/supabase.ts` to read the anon key from env (see `CLAUDE.md`).
 - No em dashes in user-facing text or docs.
 - Your PR is reviewed by the lead before the owner merges it. Fix review comments on the same branch.
+- Use the model the task names (`neon` or `hydrogen`, SPEC 18.1a). If a `hydrogen` task gets stuck, run it with Orchestrator (Neon plans, Hydrogen executes) and say so in the PR.

@@ -1,0 +1,53 @@
+{
+  "ts": "2026-12-08T22:01:21.402Z",
+  "tool": "supadata_check_extract_status",
+  "input": {
+    "id": "3fd5c83a-16f6-4631-9426-710dff2487cf"
+  },
+  "response": {
+    "status": "completed",
+    "data": {
+      "restaurants": [
+        {
+          "dishes": [
+            "white wine",
+            "ros\u0000 wine"
+          ],
+          "evidence": "on-screen text",
+          "kosher": "kosher",
+          "location": "Tel Aviv",
+          "name": "Dvora"
+        },
+        {
+          "dishes": [
+            "red wine",
+            "white wine"
+          ],
+          "evidence": "on-screen text",
+          "kosher": "kosher",
+          "location": "Tel Aviv",
+          "name": "Asimi"
+        },
+        {
+          "dishes": [
+            "cocktail",
+            "tomato carpaccio"
+          ],
+          "evidence": "on-screen text",
+          "kosher": "kosher",
+          "location": "Tel Aviv",
+          "name": "AT8"
+        },
+        {
+          "dishes": [
+            "maki rolls"
+          ],
+          "evidence": "on-screen text",
+          "kosher": "kosher",
+          "location": "Tel Aviv",
+          "name": "Sushi Bazel"
+        }
+      ]
+    }
+  }
+}

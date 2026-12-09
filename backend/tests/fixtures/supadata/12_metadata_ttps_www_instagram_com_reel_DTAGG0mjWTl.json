@@ -1,0 +1,40 @@
+{
+  "ts": "2026-12-09T10:03:15.645Z",
+  "tool": "supadata_metadata",
+  "input": {
+    "url": "https://www.instagram.com/reel/DTAGG0mjWTl/"
+  },
+  "response": {
+    "platform": "instagram",
+    "type": "video",
+    "id": "DTAGG0mjWTl",
+    "description": "5 מסעדות כשרות מחוץ לתל אביב, שביקרתי בהן לאחרונה וממש אהבתי ❤️‍🔥",
+    "author": {
+      "username": "shirazoooo",
+      "displayName": "שירז צ'וקלו🧚‍♀️",
+      "avatarUrl": "https://scontent-dfw5-2.cdninstagram.com/v/t51.82787-19/641467342_18568121320024321_4553644715037853245_n.jpg",
+      "verified": true
+    },
+    "stats": {
+      "views": null,
+      "likes": 4713,
+      "comments": 54,
+      "shares": null
+    },
+    "media": {
+      "type": "video",
+      "duration": 56.701679,
+      "thumbnailUrl": "https://scontent-dfw5-2.cdninstagram.com/v/t51.82787-15/609655441_18551215399024321_4811713354043081575_n.jpg"
+    },
+    "tags": [],
+    "createdAt": "2026-01-02T08:29:58.000Z",
+    "additionalData": {
+      "shortcode": "DTAGG0mjWTl",
+      "isVideo": true,
+      "isReel": true,
+      "isCarousel": false,
+      "hasAudio": true,
+      "noAudioTrack": false
+    }
+  }
+}

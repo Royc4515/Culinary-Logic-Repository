@@ -1,0 +1,11 @@
+{
+  "ts": "2026-12-08T22:01:03.795Z",
+  "tool": "supadata_extract",
+  "input": {
+    "url": "https://www.instagram.com/reel/DffJlyNsIMG/",
+    "prompt": "Which restaurant is featured? Give its exact name (from on-screen text, speech or caption), location, chef, dishes shown and kosher status."
+  },
+  "response": {
+    "jobId": "74a29598-a181-417e-bd9c-1e7f03984f9f"
+  }
+}

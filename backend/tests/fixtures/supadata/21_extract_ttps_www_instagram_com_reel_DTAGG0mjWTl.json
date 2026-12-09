@@ -1,0 +1,42 @@
+{
+  "ts": "2026-12-09T10:04:55.329Z",
+  "tool": "supadata_extract",
+  "input": {
+    "url": "https://www.instagram.com/reel/DTAGG0mjWTl/",
+    "prompt": "List every restaurant featured in this video. Use on-screen text, signs, logos, tagged accounts, captions and speech. Write each name exactly as it appears on screen (Hebrew or English). For each give city, dishes shown, kosher status if shown, and where the name came from.",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "places": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "location": {
+                "type": "string"
+              },
+              "dishes": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "kosher": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "response": {
+    "jobId": "bf91c42f-c642-4123-82b7-ffff40f186e1"
+  }
+}
