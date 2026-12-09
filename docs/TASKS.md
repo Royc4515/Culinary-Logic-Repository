@@ -18,10 +18,20 @@ Goal and go criteria: `docs/SPEC.md` section 13, Phase 1. Results: `docs/feasibi
 - **Model:** opus
 - **Status:** blocked (waiting for the owner)
 - **Scope:** `docs/feasibility.md`, `docs/SPEC.md`
-- **Depends on:** 1.3 (done)
-- **Question for the owner:** accuracy passes (11/11 places, 6/6 Hebrew, 2/2 recipes). The budget criterion fails at $0: the free plan covers about 20 video links a month, not 60. Choose option a, b or c in `docs/feasibility.md` section 4, and say roughly how many videos the family saves a month.
+- **Depends on:** 1.3 (done), 1.5
+- **Question for the owner:** accuracy passes (11/11 places, 6/6 Hebrew, 2/2 recipes). The budget criterion fails at $0: the free plan covers about 20 video links a month, not 60. Choose option a, b or c in `docs/feasibility.md` section 4 (c only if task 1.5 confirms it), and say roughly how many videos the family saves a month.
 - **Acceptance:** the owner's choice is written in SPEC sections 2 and 7.4, the go criterion is updated to match, SPEC moves to v1.0, and the lead writes the Phase 2 tasks here.
 - **Branch / PR:** `lead/1.4-go-no-go` / -
+
+### 1.5 Test the free path (option c)
+- **Owner:** lead, keys from owner
+- **Model:** opus
+- **Status:** blocked (needs a free Apify account token and a Gemini API key, both entered through the secure credential form, never in chat)
+- **Scope:** `docs/feasibility.md`, `backend/tests/fixtures/`
+- **Depends on:** -
+- **Do:** run the same 6 links through Apify (caption + video) and Gemini free tier (understanding), and compare names, latency and cost with the Supadata results. Note which steps need a host the sandbox cannot reach (Instagram/TikTok CDNs) and leave `yt-dlp` for a Render test in Phase 5.
+- **Acceptance:** per-link table like section 2, and a clear yes / no on whether option c meets the go criteria at $0.
+- **Branch / PR:** this PR or `lead/1.5-free-path` / -
 
 ---
 

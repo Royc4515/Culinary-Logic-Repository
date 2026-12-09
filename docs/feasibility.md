@@ -70,9 +70,23 @@ Options for the owner (product decision, task 1.4):
 |---|---|---|---|
 | a. Free plan + budget guard | $0 | ~20, then `extract` stops; transcript-only for ~10 more; then the bot asks the user to type the name | Fine if the family saves fewer than ~20 videos a month |
 | b. Supadata Basic | $5 (billed $60/year) | ~60 | Meets the criterion; breaks constraint C1 ($0) |
-| c. Free plan + a second free video path when credits run out (download the reel, send it to Gemini's free tier) | $0 | more, unknown | Needs its own test. Instagram often blocks downloads from cloud servers such as Render, so it may not work |
+| c. Split Supadata's job across free tools (section 4.1) | $0 | ~1,800 (Apify credit), Gemini daily limit applies | Two more providers to maintain. Needs a test (task 1.5) |
 
-Lead recommendation: **a**, with the budget guard from SPEC 7.4. Revisit **b** only if real usage shows more than ~20 video links a month. The owner's real save rate is unknown, so it should be measured first.
+Lead recommendation: **c**, if task 1.5 confirms it, with Supadata's 100 credits kept as the fallback. Otherwise **a**.
+
+### 4.1 Option c: the free path
+
+Supadata does two jobs in one call: it **gets** the video (and caption) from the platform, and it **understands** it (speech and on-screen text). Each job has a free tool:
+
+| Job | Tool | Free allowance | Notes |
+|---|---|---|---|
+| Get caption + video file (Instagram) | Apify Instagram Scraper, single reel URL | $5 credit/month on the free plan, $2.70 per 1,000 results: about 1,800 reels/month | Returns `caption` and `videoUrl` (an Instagram CDN link that expires quickly, so download at once) |
+| Get caption + video file (TikTok) | Apify TikTok Scraper | same $5 credit, $3.70 per 1,000 results | Shares the $5 with Instagram |
+| Get video, first try | `yt-dlp` (open source) | free | Not testable from this sandbox (network blocks Instagram and TikTok). Instagram often refuses cloud IPs, so it must be tried from Render itself |
+| Understand the video | Gemini free tier (Flash-Lite, Hydrogen or 3.8 Flash) | free; daily request limit shown in AI Studio | Accepts video files directly and YouTube URLs. Reads speech and on-screen text, which is what `extract` did. Free-tier inputs may be used by Google to improve its products, which is acceptable for public reels |
+| Structured JSON + second opinion | Claude, from the owner's $100/month credit | effectively free | Claude does not take video. Fallback: a few frames cut with ffmpeg, sent as images |
+
+Order per video link: `yt-dlp` -> Apify -> Supadata `metadata`. Then Gemini on the file -> Supadata `extract` only if Gemini fails. Supadata's 100 credits become the safety net, not the main road.
 
 ## 5. Credits spent on this test
 
