@@ -1,0 +1,29 @@
+{
+  "ts": "2026-12-09T10:06:26.907Z",
+  "tool": "supadata_check_extract_status",
+  "input": {
+    "id": "e06d4006-e05c-4fe3-bd8d-08e104573fff"
+  },
+  "response": {
+    "status": "completed",
+    "data": {
+      "places": [
+        {
+          "dishes": [
+            "Sashimi in Crispy Cones",
+            "Salad with Radish and Sliced Apple",
+            "Brioche",
+            "Roasted Corn Skewers",
+            "Sashimi with Jalapeño",
+            "Mille-Feuille",
+            "Warm Chocolate Cake with Ice Cream"
+          ],
+          "evidence": "on-screen text",
+          "kosher": "yes",
+          "location": "Tel Aviv",
+          "name": "Zoti"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "ts": "2026-12-09T10:05:23.536Z",
+  "tool": "supadata_check_extract_status",
+  "input": {
+    "id": "bf91c42f-c642-4123-82b7-ffff40f186e1"
+  },
+  "response": {
+    "status": "completed",
+    "data": {
+      "places": [
+        {
+          "dishes": [
+            "Shakshuka",
+            "Avocado toast with egg",
+            "Salmon bagel",
+            "Pastries"
+          ],
+          "evidence": "On-screen text, sign, speech",
+          "kosher": "Kosher",
+          "location": "Jerusalem Mountains",
+          "name": "Nura"
+        },
+        {
+          "dishes": [
+            "Raw fish appetizer",
+            "Steak with mashed potato and foie gras"
+          ],
+          "evidence": "On-screen text, sign, speech",
+          "kosher": "Meat Kosher",
+          "location": "Jerusalem",
+          "name": "DAVID16"
+        },
+        {
+          "dishes": [
+            "Tuna crudo",
+            "Fish carpaccio with pomegranate and pine nuts",
+            "Spinach and ricotta ravioli",
+            "Pasta with fish",
+            "Tiramisu"
+          ],
+          "evidence": "Speech",
+          "kosher": "Fish and Dairy Kosher",
+          "location": "Bnei Brak",
+          "name": "Meryem"
+        },
+        {
+          "dishes": [
+            "Pizza with eggplant",
+            "Pizza with tomato sauce and anchovies",
+            "Garden salad"
+          ],
+          "evidence": "On-screen text, sign, speech",
+          "kosher": "Kosher",
+          "location": "Pardes Hanna",
+          "name": "FORRINA"
+        },
+        {
+          "dishes": [
+            "Bread loaf",
+            "Raw fish with citrus glaze",
+            "Beet gratin with yogurt",
+            "Steak with fried onions",
+            "Lemon tart with ice cream"
+          ],
+          "evidence": "On-screen text, speech",
+          "kosher": "Kosher (not explicitly shown but implied by the video's theme)",
+          "location": "Rehovot",
+          "name": "Amaya"
+        }
+      ]
+    }
+  }
+}

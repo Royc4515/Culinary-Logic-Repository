@@ -1,0 +1,11 @@
+{
+  "ts": "2026-12-09T10:03:16.951Z",
+  "tool": "supadata_transcript",
+  "input": {
+    "url": "https://www.tiktok.com/@orel_shaul/video/7705048556146674951",
+    "text": true
+  },
+  "response": {
+    "raw_error": "Supadata API error (HTTP 429 limit-exceeded): Limit Exceeded: Request rate limit on current plan was exceeded.\nThe plan's per-second rate limit was exceeded (already retried). Call Supadata tools one at a time, not in parallel, and wait about 10 seconds before retrying.\nDocumentation: https://docs.supadata.ai/errors/limit-exceeded"
+  }
+}

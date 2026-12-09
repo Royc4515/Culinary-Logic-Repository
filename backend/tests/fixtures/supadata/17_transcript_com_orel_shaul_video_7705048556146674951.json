@@ -1,0 +1,14 @@
+{
+  "ts": "2026-12-09T10:03:49.860Z",
+  "tool": "supadata_transcript",
+  "input": {
+    "url": "https://www.tiktok.com/@orel_shaul/video/7705048556146674951",
+    "text": true
+  },
+  "response": {
+    "error": "transcript-unavailable",
+    "message": "Transcript Unavailable",
+    "details": "No speech was found in this video, so the transcript is empty.",
+    "documentationUrl": "https://docs.supadata.ai/errors/transcript-unavailable"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "ts": "2026-12-08T22:00:32.892Z",
+  "tool": "supadata_metadata",
+  "input": {
+    "url": "https://www.instagram.com/reel/DW03-VvCK7B/"
+  },
+  "response": {
+    "platform": "instagram",
+    "type": "video",
+    "id": "DW03-VvCK7B",
+    "description": "Here are 4 restaurants kosher for Passover that are open right now 🤍\nA little reminder that good food, fresh air, and small moments out can go a long way. \n\nSave & follow for more Tel Aviv spots.",
+    "author": {
+      "username": "telaviv",
+      "displayName": "Tel Aviv",
+      "avatarUrl": "https://scontent-iad3-2.cdninstagram.com/v/t51.2885-19/356625094_605406278350327_6045761740455213481_n.jpg",
+      "verified": true
+    },
+    "stats": {
+      "views": null,
+      "likes": 327,
+      "comments": 34,
+      "shares": null
+    },
+    "media": {
+      "type": "video",
+      "duration": 22.012518,
+      "thumbnailUrl": "https://scontent-iad3-1.cdninstagram.com/v/t51.82787-15/661376575_18587418652007267_4719680207830903972_n.jpg"
+    },
+    "tags": [],
+    "createdAt": "2026-04-07T09:55:37.000Z",
+    "additionalData": {
+      "shortcode": "DW03-VvCK7B",
+      "isVideo": true,
+      "isReel": true,
+      "isCarousel": false,
+      "hasAudio": true,
+      "noAudioTrack": false
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "ts": "2026-12-08T22:01:26.245Z",
+  "tool": "supadata_check_extract_status",
+  "input": {
+    "id": "74a29598-a181-417e-bd9c-1e7f03984f9f"
+  },
+  "response": {
+    "status": "completed",
+    "data": {
+      "restaurant_name": "Chloelys",
+      "location": "Hilton Tel Aviv, Israel",
+      "head_chef": "Ronen Eliyahu",
+      "dessert_chef": "Olivia",
+      "dishes_shown": [
+        "Fish Skewer on Naan bread with Mango Aioli, Pickled Cabbage, Sambal, Onion, Sumac & Chili",
+        "Grilled Beef Tongue Skewer with Eggplant Cream, Pimenton Almonds, Chili Oil & Lime",
+        "Long-braised Shoulder Sambusak with Fresh Vegetables, Nectarine Chutney, Cilantro, Black Persian Lime & Shiftka Habanero Salsa",
+        "Tuna Tartar with Rosti, Herb Aioli, Chili & Grated Cured Egg Yolk",
+        "Smoked Lamb Spareribs with Sake & Mirin Glaze, Grilled Sticky Rice, Garlic, Chili & Shatta Lime Vinaigrette",
+        "Duck Breast in Five Spices Salt with Chinese Pancake, Strawberry Chutney, Hoisin Barbeque Sauce & Fresh Veg",
+        "Sticky Date with Semolina & Orange Crumble, Vanilla-Cinnamon Creme Anglaise & Toasted Coconut Ice Cream",
+        "Faloodeh with Glass Noodles, Rozata Sorbet, Almond Milk & Orange Blossom Water, Raspberry Coulis, Candied Roses & Pistachio Nougatine"
+      ],
+      "kosher_status": "Kosher"
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "restaurant_name": {
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        },
+        "head_chef": {
+          "type": "string"
+        },
+        "dessert_chef": {
+          "type": "string"
+        },
+        "dishes_shown": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "kosher_status": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "restaurant_name",
+        "location",
+        "head_chef",
+        "dessert_chef",
+        "dishes_shown",
+        "kosher_status"
+      ]
+    }
+  }
+}

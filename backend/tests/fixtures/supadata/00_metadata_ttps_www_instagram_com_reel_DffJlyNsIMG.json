@@ -1,0 +1,10 @@
+{
+  "ts": "2026-12-08T22:00:31.940Z",
+  "tool": "supadata_metadata",
+  "input": {
+    "url": "https://www.instagram.com/reel/DffJlyNsIMG/"
+  },
+  "response": {
+    "raw_error": "Supadata API error (HTTP 500 internal-error): Internal Error: Failed to extract content\nDocumentation: https://docs.supadata.ai/errors/internal-error"
+  }
+}
